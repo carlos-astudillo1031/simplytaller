@@ -633,7 +633,7 @@
                     // Muestra lista de bombas y ofrece crear una nueva
                     $('#tabla_bombas').DataTable().destroy();
                     $("#tabla_bombas tbody").empty();
-
+                    console.log(data);
                     $.each(data, function(index, value) {
                         $("#tabla_bombas tbody").append('<tr>' +
                             '<td>' + value.codigo + '</td>' +
@@ -641,10 +641,14 @@
                             '<td>' + value.modelo + '</td>' +
                             '<td class="text-start">' +
                                 '<a class="btn icon btn-dark" title="Crear Presupuesto" href="<?= base_url('/public/presupuesto') ?>/' + value.token + '">' +
-                                            '<i class="fas fa-file-alt"></i>' +
-                                        '</a>' + 
-                                 ' <a class="btn icon btn-primary" title="Crear Orden de Servicio" href="<?= base_url('/public/orden-servicio/crear-os/') ?>' + value.token + '"><i class="fas fa-wrench"></i></a>' +                                   
-                                // Puedes agregar más botones aquí (editar, eliminar, etc)
+                                    '<i class="fas fa-file-alt"></i>' +
+                                '</a> ' +
+                                '<a class="btn icon btn-primary" title="Crear Orden de Servicio" href="<?= base_url('/public/orden-servicio/crear-os/') ?>' + value.token + '">' +
+                                    '<i class="fas fa-wrench"></i>' +
+                                '</a> ' +
+                                '<button type="button" class="btn icon btn-success" title="Editar Bomba" onclick="EditarBomba(' + value.id + ', \'' + id_cliente + '\')">' +
+                                    '<i class="fas fa-edit"></i>' +
+                                '</button>' +
                             '</td>' +
                         '</tr>');
                     });
@@ -951,6 +955,99 @@
             });
         };
     }
+
+    function EditarBomba(id_bomba, id_cliente) {
+
+    $.ajax({
+        dataType: "json",
+        type: "POST",
+        data: {
+            id_bomba: id_bomba,
+            id_cliente: id_cliente
+        },
+        url: "<?= base_url('/public/config/GetRegistroBomba') ?>",
+
+        error: function() {
+            MyAlert('No fue posible obtener los datos de la bomba', 'error');
+        },
+
+        success: function(data) {
+
+            if (!data || data === false) {
+                MyAlert('No se encontró la bomba', 'error');
+                return;
+            }
+
+            $('#lista-bombas').modal('hide');
+
+            CargaConfig();
+
+            // Cargar marca y modelo
+            CargaMarcas('marca_bomba', data.id_marca);
+            CargaModelos(data.id_marca, data.id_modelo, 'modelo_bomba');
+
+            // Mostrar campos
+            $('#codigo, #marca_bomba, #modelo_bomba')
+                .closest('.form-group').removeClass('d-none');
+
+            $('label[for="codigo"], label[for="marca"], label[for="modelo"]')
+                .parent().removeClass('d-none');
+
+            // Cargar código
+            $('#codigo').val(data.codigo);
+
+            // Botones
+            const htmlBotones = `
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" onclick="ActualizarBomba(${id_bomba}, ${id_cliente})">
+                    Guardar cambios
+                </button>
+            `;
+
+            $('#modal-footer-bomba').html(htmlBotones);
+
+            $('#crear-editar-bomba').modal('show');
+        }
+    });
+}
+
+function ActualizarBomba(id_bomba, id_cliente) {
+
+    $.ajax({
+        dataType: "json",
+        type: "POST",
+        url: "<?= base_url('/public/config/UpdateBomba') ?>",
+        data: {
+            id_bomba: id_bomba,
+            codigo: $('#codigo').val(),
+            id_marca: $('#marca_bomba').val(),
+            id_modelo: $('#modelo_bomba').val(),
+            id_cliente: id_cliente
+        },
+
+        error: function(jqXHR, textStatus, errorThrown) {
+            MyAlert('No fue posible actualizar la bomba', 'error');
+        },
+
+        success: function(data) {
+
+            if (data.success) {
+
+                MyAlert('Bomba actualizada correctamente', 'success');
+
+                $('#crear-editar-bomba').modal('hide');
+
+                // Actualizar listado de bombas
+                MuestraBombas(id_cliente);
+
+            } else {
+                MyAlert('No fue posible actualizar la bomba', 'error');
+            }
+        }
+    });
+}
 </script>
 
 </html>
