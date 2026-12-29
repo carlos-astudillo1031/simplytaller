@@ -1013,6 +1013,7 @@
     });
 }
 
+//Esta funcion actualiza las bombas
 function ActualizarBomba(id_bomba, id_cliente) {
 
     $.ajax({
