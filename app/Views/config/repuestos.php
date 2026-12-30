@@ -246,6 +246,11 @@ function CargaRepuestos() {
             $.each(data, function(i, item) {
                 let nombre_ubicacion = '-';
                 let claseFila = (parseInt(item.stock) == 0 || parseInt(item.stock) <= parseInt(item.stock_minimo)) ? 'table-danger' : '';
+                let avisoStock = '';
+                if (claseFila == 'table-danger') {
+                    let mensajeStock = parseInt(item.stock) == parseInt(item.stock_minimo) ? 'Stock mínimo alcanzado' : 'Stock por debajo del mínimo';
+                    avisoStock = `<i class="fas fa-exclamation-triangle me-1" title="${mensajeStock}" aria-label="${mensajeStock}" role="img"></i>`;
+                }
                 if (item.id_ubicacion != null) {
                     nombre_ubicacion = item.ubicacion_nombre;
                 }
@@ -255,7 +260,7 @@ function CargaRepuestos() {
                         <td>${item.nombre}</td>
                         <td>${formatearPrecio(item.precio)}</td>
                         <td>${item.stock}</td>
-                        <td>${item.stock_minimo}</td>
+                        <td>${avisoStock}${item.stock_minimo}</td>
                         <td>${nombre_ubicacion}</td>
                         <td class="text-start">
                             <a class="btn icon btn-primary me-1 btn-sm" onclick="AjustarStock(${item.id})" href="#" title="Ajustar Stock">
