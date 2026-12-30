@@ -1,166 +1,149 @@
-<?php echo view("references/header"); ?>  
-<link rel="stylesheet" href="/public/assets/extensions/datatables.net-bs5/css/dataTables.bootstrap5.min.css">
-<link rel="stylesheet"  href="/public/assets/compiled/css/table-datatable-jquery.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-<?php echo view("references/navbar"); ?>    
+<?php echo view("references/header"); ?>
+<?php echo view("references/navbar"); ?>
 
 <style>
 .kpi-card {
-  background-color: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: .5rem;
+    padding: 1rem;
+    height: 100%;
 }
-.kpi-card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transform: translateY(-2px);
+.kpi-card.alerta-por-cobrar {
+    background: #fff1f1;
+    border: 2px solid #dc3545;
+    color: #842029;
 }
-
-
-@media (max-width: 768px) {
-
-        .card {
-            margin: 20px 15px !important;
-        }
+.chart-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: .5rem;
+    padding: 1rem;
+    height: 100%;
 }
-
-@media (max-width: 768px) {
-    /* Forzar que el input deje de tener margen automático */
-    .card-header.d-flex input#rango-fechas {
-        margin-left: 0 !important; /* anula ms-auto */
-        width: 100%;               /* opcional: ocupa todo el ancho disponible */
-        margin-top: -25px;           /* separación vertical mínima */
-    }
-
-    /* Asegurar que el título no se centre */
-    .card-header.d-flex .page-heading {
-        width: 100%;
-    }
-
-    /* Permitir que los elementos se apilen */
-    .card-header.d-flex {
-        flex-wrap: wrap;
-        gap: 5px;
-    }
+.chart-contenedor {
+    position: relative;
+    height: 250px;
 }
-
-
-
-
 </style>
 
-<div class="content-wrapper container"> 
-    <section class="row">        
+<div class="content-wrapper container">
+    <section class="row">
         <div class="col-12">
             <div class="card">
-                <div class="card-header d-flex align-items-center">
-                    <div class="page-heading d-flex align-items-center">
-                        <h4 class="mb-0">Resumen de Ventas</h4>
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h4 class="mb-0">Resumen del taller</h4>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <label for="fecha_inicio" class="small">Desde</label>
+                        <input type="date" class="form-control" id="fecha_inicio" value="<?= date('Y-m-d', strtotime('-29 days')) ?>" style="width:auto">
+                        <label for="fecha_fin" class="small">Hasta</label>
+                        <input type="date" class="form-control" id="fecha_fin" value="<?= date('Y-m-d') ?>" style="width:auto">
+                        <button class="btn btn-primary" onclick="CargaKpis()">Aplicar</button>
                     </div>
-                    
-                    <?php $fecha_rango = date('d/m/Y', strtotime('-30 days'))." - ".date('d/m/Y', strtotime('+1 day')); ?>
-                    <input type="text" 
-                        class="form-control ms-auto" 
-                        name="rango-fechas" 
-                        id="rango-fechas" 
-                        placeholder="Rango de Fechas" 
-                        value="<?=$fecha_rango;?>" 
-                        style="width: 220px;" />
                 </div>
-
                 <div class="card-body">
-                    <div class="card-body">
-
-                        <!-- KPI Cards -->
-                        <div class="row g-3 mb-4">
-                            <div class="col-12 col-md-3">
-                                <div class="kpi-card d-flex align-items-center">
-                                <i class="fas fa-file-invoice-dollar fa-2x me-3" style="color:#0dcaf0;"></i>
-                                <div>
-                                    <div class="small text-muted">Presupuestos</div>
-                                    <div class="h5 mb-0" id="kpi-presupuestos">0</div>
-                                </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-3">
-                                <div class="kpi-card d-flex align-items-center">
-                                <i class="fas fa-check-circle fa-2x me-3" style="color:#198754;"></i>
-                                <div>
-                                    <div class="small text-muted">Aprobados</div>
-                                    <div class="h5 mb-0" id="kpi-aprobados">0</div>
-                                </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-3">
-                                <div class="kpi-card d-flex align-items-center">
-                                <i class="fas fa-wrench fa-2x me-3" style="color:#fd7e14;"></i>
-                                <div>
-                                    <div class="small text-muted">Órdenes terminadas</div>
-                                    <div class="h5 mb-0" id="kpi-ordenes">0</div>
-                                </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-3">
-                                <div class="kpi-card d-flex align-items-center">
-                                <i class="fas fa-coins fa-2x me-3" style="color:#6f42c1;"></i>
-                                <div>
-                                    <div class="small text-muted">Ingresos</div>
-                                    <div class="h5 mb-0" id="kpi-ingresos">$0</div>
-                                </div>
-                                </div>
-                            </div>
-                            </div>
-
-
-
-
-                        <!-- Chart Evolución: barra ancho completo -->
-                        <div class="row mb-4">
-                            <div class="col-12">
-                                <div class="bg-white p-3 rounded chart-card">
-                                    <canvas id="chartEvolucion" style="height:250px; width:100%"></canvas>
-                                </div>
+                    <div id="mensaje-dashboard" class="alert alert-warning d-none" role="alert"></div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card d-flex align-items-center">
+                                <i class="fas fa-coins fa-2x me-3 text-success"></i>
+                                <div><div class="small text-muted">Dinero cobrado en órdenes</div><div class="h5 mb-0" id="kpi-cobrado">—</div></div>
                             </div>
                         </div>
-
-                        <!-- Gráficas de barra Top Unidades -->
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <div class="bg-white p-3 rounded chart-card">
-                                    <canvas id="chartTopServicios" style="height:250px; width:100%"></canvas>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="bg-white p-3 rounded chart-card">
-                                    <canvas id="chartTopRepuestos" style="height:250px; width:100%"></canvas>
-                                </div>
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card d-flex align-items-center">
+                                <i class="fas fa-wrench fa-2x me-3 text-primary"></i>
+                                <div><div class="small text-muted">Órdenes en proceso · actual</div><div class="h5 mb-0" id="kpi-proceso">—</div></div>
                             </div>
                         </div>
-
-                        <!-- Gráficas de barra Top Ingresos -->
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <div class="bg-white p-3 rounded chart-card">
-                                    <canvas id="chartTopServiciosIngresos" style="height:250px; width:100%"></canvas>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="bg-white p-3 rounded chart-card">
-                                    <canvas id="chartTopRepuestosIngresos" style="height:250px; width:100%"></canvas>
-                                </div>
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card d-flex align-items-center">
+                                <i class="fas fa-check-circle fa-2x me-3 text-success"></i>
+                                <div><div class="small text-muted">Órdenes con pagos en el período</div><div class="h5 mb-0" id="kpi-pagadas">—</div></div>
                             </div>
                         </div>
-
-                       
-
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card d-flex align-items-center">
+                                <i class="fas fa-file-invoice fa-2x me-3 text-primary"></i>
+                                <div><div class="small text-muted">Presupuestos aprobados</div><div class="h5 mb-0" id="kpi-aprobados">—</div><div class="small text-muted" id="kpi-presupuestos"></div></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card d-flex align-items-center">
+                                <i class="fas fa-exclamation-triangle fa-2x me-3 text-danger"></i>
+                                <div><div class="small text-muted">Repuestos en mínimo o bajo · actual</div><div class="h5 mb-0" id="kpi-stock">—</div></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card d-flex align-items-center">
+                                <i class="fas fa-receipt fa-2x me-3 text-info"></i>
+                                <div><div class="small text-muted">Promedio cobrado por orden</div><div class="h5 mb-0" id="kpi-promedio">—</div></div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <div class="kpi-card alerta-por-cobrar d-flex align-items-center">
+                                <i class="fas fa-exclamation-circle fa-2x me-3 text-danger"></i>
+                                <div><div class="small fw-bold">Por cobrar · actual</div><div class="h5 mb-0" id="kpi-por-cobrar">—</div><div class="small" id="kpi-por-pagar"></div></div>
+                            </div>
+                        </div>
                     </div>
 
-                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <div class="chart-card">
+                                <h5>Dinero cobrado por día</h5>
+                                <div class="chart-contenedor"><canvas id="chartEvolucion"></canvas></div>
+                                <div id="sin-evolucion" class="small text-muted d-none">Sin pagos en el período.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-lg-6">
+                            <div class="chart-card">
+                                <h5>Repuestos con mayor movimiento</h5>
+                                <div class="small text-muted">Unidades en órdenes pagadas y ventas directas.</div>
+                                <div class="chart-contenedor"><canvas id="chartRepuestos"></canvas></div>
+                                <div id="sin-repuestos" class="small text-muted d-none">Sin movimientos en el período.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6">
+                            <div class="chart-card">
+                                <h5>Servicios más realizados</h5>
+                                <div class="small text-muted">Unidades en órdenes pagadas.</div>
+                                <div class="chart-contenedor"><canvas id="chartServicios"></canvas></div>
+                                <div id="sin-servicios" class="small text-muted d-none">Sin servicios en el período.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-lg-6">
+                            <div class="chart-card">
+                                <h5>Repuestos con mayor valor de venta</h5>
+                                <table class="table table-sm mb-0"><thead><tr><th>Repuesto</th><th class="text-end">Total en $</th></tr></thead><tbody id="tabla-repuestos-importe"></tbody></table>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6">
+                            <div class="chart-card">
+                                <h5>Servicios con mayor valor de venta</h5>
+                                <table class="table table-sm mb-0"><thead><tr><th>Servicio</th><th class="text-end">Total en $</th></tr></thead><tbody id="tabla-servicios-importe"></tbody></table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-card mb-4">
+                        <h5>Dinero cobrado por forma de pago</h5>
+                        <table class="table table-sm mb-0"><thead><tr><th>Forma de pago</th><th class="text-end">Total en $</th></tr></thead><tbody id="tabla-formas-pago"></tbody></table>
+                    </div>
+                    <div class="chart-card mb-3">
+                        <h5>Alertas de inventario actual</h5>
+                        <div class="small text-muted mb-3">Hasta 10 repuestos en el mínimo, por debajo o hasta 2 unidades por encima.</div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped mb-0">
+                                <thead><tr><th>Código</th><th>Repuesto</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>
+                                <tbody id="tabla-alertas-stock"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="small text-muted">Los cobros corresponden a la fecha de pago de las órdenes. El valor de venta de repuestos y servicios se calcula con sus precios y cantidades según la fecha de creación de la orden o venta. Incluye ventas directas de repuestos.</div>
                 </div>
             </div>
         </div>
@@ -168,334 +151,133 @@
 </div>
 
 <?php echo view("references/footer"); ?>
-
-<!-- JS -->
-<script src="/public/assets/extensions/datatables.net/js/jquery.dataTables.min.js"></script>
-<script src="/public/assets/extensions/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
-<script src="/public/assets/static/js/pages/datatables.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
 <script>
-    // Obteniendo los datos para los graficos
-    
+    let graficosDashboard = {};
+
     $(document).ready(function() {
         CargaKpis();
-         // Establecer el valor inicial (rango de fechas)        
-        var today = moment();
-        var thirtyDaysAgo = moment().subtract(30, 'days');
-        $('input[name="rango-fechas"]').daterangepicker({
-
-        locale: {
-
-            format: 'DD/MM/YYYY',
-
-            applyLabel: 'Aplicar',
-
-            cancelLabel: 'Cancelar',
-
-            daysOfWeek: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
-
-            monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
-
-            firstDay: 1
-
-        },
-
-        startDate: thirtyDaysAgo,  // Fecha de inicio: 30 días antes
-
-        endDate: today,            // Fecha de fin: hoy
-
-        autoUpdateInput: false     // Evita que se actualice automáticamente al seleccionar el rango
-
-        }, function(start, end, label) {
-
-            // Este callback se ejecuta al aplicar también
-
-            $('input[name="rango-fechas"]').val(start.format('DD/MM/YYYY') + ' - ' + end.format('DD/MM/YYYY'));
-
-            CargaKpis();
-
-        });
     });
 
-
     function CargaKpis() {
-        //Estableciendo el rango de fechas
-        var fechas = obtenerRangoFechas();        
-        var fechaInicioMoment = moment(fechas.fechaInicio, 'DD/MM/YYYY');
-        var fechaFinMoment = moment(fechas.fechaFin, 'DD/MM/YYYY');       
+        let fecha_inicio = $('#fecha_inicio').val();
+        let fecha_fin = $('#fecha_fin').val();
+        if (!fecha_inicio || !fecha_fin || fecha_inicio > fecha_fin) {
+            $('#mensaje-dashboard').removeClass('d-none').text('Selecciona un rango de fechas válido.');
+            return;
+        }
 
-        //Obteniendo datos via ajax
+        $('#mensaje-dashboard').addClass('d-none');
         $.ajax({
-            data:{'fecha_inicio':fechaInicioMoment.format('YYYY-MM-DD'),
-            'fecha_fin':fechaFinMoment.format('YYYY-MM-DD')
-            },            
             url: "<?= base_url('/public/reportes/Get_kpis') ?>",
             type: 'POST',
             dataType: 'json',
-            success: function(data) {                
-                // Aplicamos rellenarTop antes de llenar demo
-                const topServiciosIngresosRellenados = rellenarTop(data.top3Ingresos.topServiciosIngresos);
-                const topRepuestosIngresosRellenados = rellenarTop(data.top3Ingresos.topRepuestosIngresos);
-                const topServiciosRellenados = rellenarTop(data.top3.topServicios);
-                const topRepuestosRellenados = rellenarTop(data.top3.topRepuestos);
+            data: { fecha_inicio: fecha_inicio, fecha_fin: fecha_fin },
+            success: function(data) {
+                let kpis = data.kpis;
+                $('#kpi-cobrado').text(FormatearMoneda(kpis.cobrado));
+                $('#kpi-proceso').text(kpis.en_proceso);
+                $('#kpi-pagadas').text(kpis.ordenes_con_pago);
+                $('#kpi-aprobados').text(kpis.aprobados);
+                $('#kpi-presupuestos').text('De ' + kpis.presupuestos + ' presupuestos');
+                $('#kpi-stock').text(kpis.bajo_minimo);
+                $('#kpi-promedio').text(FormatearMoneda(kpis.promedio_cobrado));
+                $('#kpi-por-cobrar').text(FormatearMoneda(kpis.por_cobrar));
+                $('#kpi-por-pagar').text(kpis.por_pagar + ' órdenes por pagar');
 
-                // Ahora construimos demo
-                const demo = {
-                    kpis: {
-                        presupuestos: data.kpis.presupuestos,
-                        aprobados: data.kpis.aprobados,
-                        ordenes: data.kpis.ordenes,
-                        ingresos: formatearPrecio(data.kpis.ingresos)
-                    },
-                    evolucion: {
-                        fechas: data.evolucion.fechas,
-                        presupuestos: data.evolucion.presupuestos,
-                        ordenes: data.evolucion.ordenes
-                    },
-                    topServicios: {
-                        nombres: topServiciosRellenados.map(s => s.nombre),
-                        totales: topServiciosRellenados.map(s => s.total)
-                    },
-                    topRepuestos: {
-                        nombres: topRepuestosRellenados.map(r => r.nombre),
-                        totales: topRepuestosRellenados.map(r => r.total)
-                    },
-                    topServiciosIngresos: {
-                        nombres: topServiciosIngresosRellenados.map(s => s.nombre),
-                        totales: topServiciosIngresosRellenados.map(s => s.total)
-                    },
-                    topRepuestosIngresos: {
-                        nombres: topRepuestosIngresosRellenados.map(r => r.nombre),
-                        totales: topRepuestosIngresosRellenados.map(r => r.total)
-                    }
-                };
+                DibujarGrafico('chartEvolucion', 'sin-evolucion', 'line',
+                    data.evolucion.map(item => item.fecha),
+                    data.evolucion.map(item => Number(item.total)), 'Cobrado', '#198754');
+                DibujarGrafico('chartRepuestos', 'sin-repuestos', 'bar',
+                    data.repuestos.map(item => item.nombre),
+                    data.repuestos.map(item => Number(item.total)), 'Unidades', '#435ebe');
+                DibujarGrafico('chartServicios', 'sin-servicios', 'bar',
+                    data.servicios.map(item => item.nombre),
+                    data.servicios.map(item => Number(item.total)), 'Unidades', '#0dcaf0');
 
-               /*  console.log(demo); */
+                CargarImportes('#tabla-repuestos-importe', data.repuestosIngresos);
+                CargarImportes('#tabla-servicios-importe', data.serviciosIngresos);
+                CargarImportes('#tabla-formas-pago', AgruparFormasPago(data.formasPago));
 
-                // Llenar KPIs
-                document.getElementById('kpi-presupuestos').textContent = demo.kpis.presupuestos;
-                document.getElementById('kpi-aprobados').textContent = demo.kpis.aprobados;
-                document.getElementById('kpi-ordenes').textContent = demo.kpis.ordenes;
-                document.getElementById('kpi-ingresos').textContent = demo.kpis.ingresos.toLocaleString('es-CL');
-
-                
-
-                // Chart Evolución
-                new Chart(document.getElementById('chartEvolucion'), {
-                    type: 'line',
-                    data: {
-                        labels: demo.evolucion.fechas, // ahora usamos fechas diarias
-                        datasets: [
-                            {
-                                label: 'Presupuestos',
-                                data: demo.evolucion.presupuestos,
-                                borderColor: '#1f77b4',
-                                backgroundColor: 'rgba(31, 119, 180, 0.2)',
-                                fill: true,
-                                tension: 0.3,
-                                pointRadius: 3,
-                                pointHoverRadius: 5
-                            },
-                            {
-                                label: 'Órdenes',
-                                data: demo.evolucion.ordenes,
-                                borderColor: '#ff7f0e',
-                                backgroundColor: 'rgba(255, 127, 14, 0.2)',
-                                fill: true,
-                                tension: 0.3,
-                                pointRadius: 3,
-                                pointHoverRadius: 5
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        interaction: {
-                            mode: 'index',
-                            intersect: false
-                        },
-                        plugins: {
-                            title: {
-                                display: true,
-                                text: 'Evolución diaria de Presupuestos y Órdenes (últimos 30 días)',
-                                font: { size: 16 }
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return `${context.dataset.label}: ${context.parsed.y}`;
-                                    }
-                                }
-                            },
-                            legend: {
-                                position: 'bottom'
-                            }
-                        },
-                        scales: {
-                            x: {
-                                ticks: {
-                                    autoSkip: true,
-                                    maxTicksLimit: 10 // evita que las fechas se amontonen
-                                }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                title: {
-                                    display: true,
-                                    text: 'Cantidad'
-                                }
-                            }
-                        }
-                    }
+                let tabla = $('#tabla-alertas-stock').empty();
+                if (!data.stock.length) {
+                    $('<tr>').append($('<td colspan="5" class="text-muted">').text('Sin alertas de stock.')).appendTo(tabla);
+                }
+                $.each(data.stock, function(i, item) {
+                    let estado = Number(item.stock) < Number(item.stock_minimo) ? 'Bajo mínimo' :
+                        Number(item.stock) == Number(item.stock_minimo) ? 'Mínimo alcanzado' : 'Cercano al mínimo';
+                    let fila = $('<tr>');
+                    if (Number(item.stock) <= Number(item.stock_minimo)) fila.addClass('table-danger');
+                    $('<td>').text(item.codigo).appendTo(fila);
+                    $('<td>').text(item.nombre).appendTo(fila);
+                    $('<td>').text(item.stock).appendTo(fila);
+                    $('<td>').text(item.stock_minimo).appendTo(fila);
+                    $('<td>').text(estado).appendTo(fila);
+                    fila.appendTo(tabla);
                 });
-
-
-                // Top Servicios
-                new Chart(document.getElementById('chartTopServicios'), {
-                    type: 'bar',
-                    data: {
-                        labels: demo.topServicios.nombres,
-                        datasets: [{
-                            label: 'Servicios más ejecutados',
-                            data: demo.topServicios.totales,
-                            backgroundColor: demo.topServicios.totales.map((v, i) =>
-                                v === 0 ? '#BDC3C7' : ['#2ECC71','#3498DB','#F1C40F','#9B59B6','#1ABC9C'][i]
-                            )
-                        }]
-                    },
-                    options: {
-                        indexAxis: 'y',
-                        responsive: true,
-                        plugins: {
-                            legend: { display: false },
-                            title: { display: true, text: 'Top 5 Servicios más vendidos' }
-                        },
-                        scales: { x: { beginAtZero: true } }
-                    }
-                });
-
-                // Top Repuestos
-                new Chart(document.getElementById('chartTopRepuestos'), {
-                    type: 'bar',
-                    data: {
-                        labels: demo.topRepuestos.nombres,
-                        datasets: [{
-                            label: 'Repuestos más usados',
-                            data: demo.topRepuestos.totales,
-                            backgroundColor: demo.topRepuestos.totales.map((v, i) =>
-                                v === 0 ? '#BDC3C7' : ['#E74C3C','#9B59B6','#34495E','#F39C12','#16A085'][i]
-                            )
-                        }]
-                    },
-                    options: {
-                        indexAxis: 'y',
-                        responsive: true,
-                        plugins: {
-                            legend: { display: false },
-                            title: { display: true, text: 'Top 5 Repuestos más vendidos' }
-                        },
-                        scales: { x: { beginAtZero: true } }
-                    }
-                });
-
-                // Top Servicios Ingresos
-                new Chart(document.getElementById('chartTopServiciosIngresos'), {
-                    type: 'bar',
-                    data: {
-                        labels: demo.topServiciosIngresos.nombres,
-                        datasets: [{
-                            label: 'Servicios más ejecutados',
-                            data: demo.topServiciosIngresos.totales,
-                            backgroundColor: demo.topServiciosIngresos.totales.map((v, i) =>
-                                v === 0 ? '#BDC3C7' : ['#2ECC71','#3498DB','#F1C40F','#9B59B6','#1ABC9C'][i]
-                            )
-                        }]
-                    },
-                    options: {
-                        indexAxis: 'y',
-                        responsive: true,
-                        plugins: {
-                            legend: { display: false },
-                            title: { display: true, text: 'Top 5 Servicios más valiosos' }
-                        },
-                        scales: { x: { beginAtZero: true } }
-                    }
-                });
-
-                // Top Repuestos Ingresos
-                new Chart(document.getElementById('chartTopRepuestosIngresos'), {
-                    type: 'bar',
-                    data: {
-                        labels: demo.topRepuestosIngresos.nombres,
-                        datasets: [{
-                            label: 'Repuestos más usados',
-                            data: demo.topRepuestosIngresos.totales,
-                            backgroundColor: demo.topRepuestosIngresos.totales.map((v, i) =>
-                                v === 0 ? '#BDC3C7' : ['#E74C3C','#9B59B6','#34495E','#F39C12','#16A085'][i]
-                            )
-                        }]
-                    },
-                    options: {
-                        indexAxis: 'y',
-                        responsive: true,
-                        plugins: {
-                            legend: { display: false },
-                            title: { display: true, text: 'Top 5 Repuestos más valiosos' }
-                        },
-                        scales: { x: { beginAtZero: true } }
-                    }
-                });
-
-                
-
-            }                
+            },
+            error: function() {
+                $('#mensaje-dashboard').removeClass('d-none').text('No fue posible cargar el resumen. Intenta nuevamente.');
+            }
         });
-
-       
     }
 
-    // Función para rellenar hasta 5 elementos
-    function rellenarTop(topArray) {
-            const max = 5;
-            const rellenados = [...topArray]; // copiamos el array
-            while (rellenados.length < max) {
-                        rellenados.push({ nombre_servicio: '-', total: 0 }); // para servicios
-                        // si es repuestos, usar nombre_repuesto
-            }
-            return rellenados;
-    }            
-    
+    function FormatearMoneda(valor) {
+        return Number(valor).toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+    }
 
-    function obtenerRangoFechas() {
-
-        // Obtener el valor del input (el rango de fechas)        
-
-        var rangoFechas = $('input[name="rango-fechas"]').val();
-
-        // Separar el rango de fechas en inicio y fin
-
-        var fechas = rangoFechas.split(' - ');
-
-        var fechaInicio = fechas[0];  // Fecha de inicio
-
-        var fechaFin = fechas[1];     // Fecha de fin
-
-
-
-        // Retornar las fechas
-
-        return {
-
-            fechaInicio: fechaInicio,
-
-            fechaFin: fechaFin
-
+    function AgruparFormasPago(pagos) {
+        let nombresPago = {
+            '1': 'Efectivo', 'efectivo': 'Efectivo',
+            '2': 'Tarjeta', 'tarjeta': 'Tarjeta',
+            '3': 'Transferencia', 'transferencia': 'Transferencia'
         };
+        let grupos = new Map();
+        $.each(pagos, function(i, item) {
+            let tipo = String(item.tipo_pago ?? '').trim().toLowerCase();
+            let nombre = Object.prototype.hasOwnProperty.call(nombresPago, tipo) ? nombresPago[tipo] :
+                (tipo ? 'Sin identificar (' + tipo + ')' : 'Sin identificar');
+            grupos.set(nombre, (grupos.get(nombre) || 0) + Number(item.total));
+        });
+        return Array.from(grupos, ([nombre, total]) => ({ nombre: nombre, total: total }));
+    }
 
+    function CargarImportes(selector, datos) {
+        let tabla = $(selector).empty();
+        if (!datos.length) {
+            $('<tr>').append($('<td colspan="2" class="text-muted">').text('Sin movimientos en el período.')).appendTo(tabla);
+        }
+        $.each(datos, function(i, item) {
+            let fila = $('<tr>');
+            $('<td>').text(item.nombre).appendTo(fila);
+            $('<td class="text-end">').text(FormatearMoneda(item.total)).appendTo(fila);
+            fila.appendTo(tabla);
+        });
+    }
+
+    function DibujarGrafico(id, mensaje, tipo, etiquetas, valores, nombre, color) {
+        if (graficosDashboard[id]) {
+            graficosDashboard[id].destroy();
+            delete graficosDashboard[id];
+        }
+        let canvas = document.getElementById(id);
+        canvas.parentElement.classList.toggle('d-none', !etiquetas.length);
+        document.getElementById(mensaje).classList.toggle('d-none', !!etiquetas.length);
+        if (!etiquetas.length || typeof Chart === 'undefined') return;
+
+        graficosDashboard[id] = new Chart(canvas, {
+            type: tipo,
+            data: {
+                labels: etiquetas,
+                datasets: [{ label: nombre, data: valores, backgroundColor: color, borderColor: color, borderWidth: 2 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: tipo == 'bar' ? 'y' : 'x',
+                plugins: { legend: { display: false } },
+                scales: tipo == 'bar' ? { x: { beginAtZero: true } } : { y: { beginAtZero: true } }
+            }
+        });
     }
 </script>
-
-

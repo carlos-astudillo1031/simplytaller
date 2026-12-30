@@ -45,31 +45,17 @@ class Reportes extends BaseController{
             return $this->response->setStatusCode(400, 'Bad Request');
         }
 
-        // Obtener rango de fechas desde el frontend (opcional, se usa en KPIs globales)
         $fecha_inicio = $this->request->getPost('fecha_inicio');
         $fecha_fin    = $this->request->getPost('fecha_fin');
 
-        // 1️ KPIs globales filtrados por rango de fechas
-        $kpis = $kpiModel->getKpis($fecha_inicio, $fecha_fin);
+        $inicio = is_string($fecha_inicio) ? \DateTime::createFromFormat('!Y-m-d', $fecha_inicio) : false;
+        $fin = is_string($fecha_fin) ? \DateTime::createFromFormat('!Y-m-d', $fecha_fin) : false;
+        if (!$inicio || !$fin || $inicio->format('Y-m-d') !== $fecha_inicio ||
+            $fin->format('Y-m-d') !== $fecha_fin || $inicio > $fin) {
+            return $this->response->setStatusCode(400)->setJSON(['message' => 'Rango de fechas inválido']);
+        }
 
-        // 2️ Evolución diaria de los últimos 30 días (línea)
-        $evolucion = $kpiModel->getEvolucionUltimos30Dias();
-
-        //3 Traemos top3 de repuestos y servicios
-        $top3 = $kpiModel->getTopServiciosYRepuestos();
-
-        //4 Top3 de repuestos y servicios por ingresos
-        $top3Ingresos = $kpiModel->getTopServiciosYRepuestosIngresos();
-
-        // 4 Construimos la respuesta JSON combinando todo
-        $data = [
-            'kpis' => $kpis,
-            'evolucion' => $evolucion,
-            'top3' => $top3,
-            'top3Ingresos' => $top3Ingresos
-        ];
-
-        return $this->response->setJSON($data);
+        return $this->response->setJSON($kpiModel->getResumenDashboard($fecha_inicio, $fecha_fin));
     }
 
 
