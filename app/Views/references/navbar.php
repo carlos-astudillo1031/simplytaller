@@ -32,7 +32,13 @@
                                 <img src="<?= base_url('public/assets/logo.png') ?>" style="height: 25px;">
                             </a>
                         </div>
-                        <div class="header-top-right">
+                        <div class="header-top-right d-flex align-items-center gap-2">
+
+                            <button type="button" class="btn btn-light position-relative" id="btn-novedades"
+                                    title="Novedades" aria-label="Novedades" aria-controls="modalNovedades">
+                                <i class="fas fa-bell"></i>
+                                <span id="contador-novedades" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"></span>
+                            </button>
 
                             <div class="dropdown">
                                 <a href="#" id="topbarUserDropdown" class="user-dropdown d-flex align-items-center dropend dropdown-toggle " data-bs-toggle="dropdown" aria-expanded="false">
@@ -138,6 +144,7 @@
                 </nav>
 
             </header>
+            <?php echo view('references/novedades'); ?>
 <script>
 
 $(document).ready(function() {
